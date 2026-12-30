@@ -1,0 +1,24 @@
+name: cache-test
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Restore probe cache
+        id: probe
+        uses: actions/cache@v4
+        with:
+          path: probe-dir
+          key: cache-transfer-probe-v1
+      - name: Create probe file on cache miss
+        if: steps.probe.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p probe-dir
+          echo "probe-created-$(date -u +%Y-%m-%dT%H:%M:%SZ)" > probe-dir/probe.txt
+          echo "CACHE_MISS_FILE_CREATED"
+      - name: Report cache result
+        run: |
+          echo "CACHE_HIT_OUTPUT=${{ steps.probe.outputs.cache-hit }}"
+          echo "PROBE_FILE_CONTENT:"
+          cat probe-dir/probe.txt
